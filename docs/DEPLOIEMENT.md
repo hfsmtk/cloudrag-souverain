@@ -54,7 +54,7 @@ Pour importer les fiches, laisser `port-forward` ouvert dans un terminal, puis l
 
 Configurer dans GitHub : Settings → Actions → Runners, installer le runner sur une machine de l’établissement, ajouter le label, puis créer l’environnement `local-campus` avec les règles de validation souhaitées. Le compte exécutant le runner doit avoir Docker, kubectl, kind et kustomize dans son PATH et les droits sur le cluster cible. Ne pas installer ce runner sur un dépôt public acceptant du code non fiable sans dispositif d’isolation. Les identifiants Kubernetes restent sur la machine locale, pas dans le dépôt.
 
-Cette automatisation est fournie mais n’a pas été exécutée sur GitHub dans cette session. Son fonctionnement doit être attesté par un lien vers une exécution réussie du dépôt final.
+La CI GitHub a réussi sur la base publiée : https://github.com/hfsmtk/cloudrag-souverain/actions/runs/49523241154 (backend, frontend et construction des deux images). Le workflow de déploiement CD reste à exécuter sur le runner campus préparé par le groupe.
 
 ## 4. Réindexation et maintenance
 
