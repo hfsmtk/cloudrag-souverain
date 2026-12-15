@@ -1669,6 +1669,17 @@ td {
     margin-top: 14px;
   }
 }
+.retry-button {
+  border: 1px solid #cfc3ed;
+  border-radius: 7px;
+  padding: 8px 13px;
+  color: var(--purple);
+  background: #f6f2fc;
+  font-size: 12px;
+}
+.retry-button:hover {
+  background: #eee7fa;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

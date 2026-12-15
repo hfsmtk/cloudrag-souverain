@@ -13,3 +13,5 @@ secrets*.yaml
 secrets*.json
 evaluation/runs/
 docs/captures/
+frontend/test-results/
+frontend/playwright-report/

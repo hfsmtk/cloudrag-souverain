@@ -27,6 +27,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { request, download } from "./api";
+import { validateUploads } from "./uploads";
 import "./styles.css";
 
 const suggestions = [
@@ -73,6 +74,8 @@ function App() {
   const [pendingDelete, setPendingDelete] = useState(null);
   const bottom = useRef(null),
     fileInput = useRef(null);
+  const sending = useRef(false);
+  const uploadingFiles = useRef(false);
 
   async function loadSession() {
     const me = await request("/me");
@@ -133,33 +136,50 @@ function App() {
       setLoginBusy(false);
     }
   }
-  async function send(text = question) {
-    if (busy || text.trim().length < 3) return;
+  async function send(text = question, retryIndex = null, retryContext = null) {
+    if (sending.current || text.trim().length < 3) return;
+    sending.current = true;
     const q = text.trim();
+    const requestContext = retryContext || { collection, top_k: topK };
     setQuestion("");
     setBusy(true);
     setError("");
-    setMessages((m) => [...m, { role: "user", text: q }]);
+    setMessages((m) =>
+      retryIndex === null
+        ? [...m, { role: "user", text: q }]
+        : m.filter((_, index) => index !== retryIndex),
+    );
     try {
       const result = await request("/ask", {
         method: "POST",
-        body: JSON.stringify({ question: q, collection, top_k: topK }),
+        body: JSON.stringify({ question: q, ...requestContext }),
       });
       setMessages((m) => [...m, { role: "assistant", ...result }]);
     } catch (e) {
-      setMessages((m) => [...m, { role: "error", text: e.message }]);
+      setMessages((m) => [
+        ...m,
+        { role: "error", text: e.message, question: q, requestContext },
+      ]);
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
   async function upload(files) {
-    if (!files.length) return;
+    if (!files.length || uploadingFiles.current) return;
+    setError("");
+    try {
+      validateUploads(files);
+    } catch (e) {
+      setError(e.message);
+      if (fileInput.current) fileInput.current.value = "";
+      return;
+    }
+    uploadingFiles.current = true;
     setUploading(true);
     setError("");
     try {
       for (const file of files) {
-        if (file.size > 20 * 1024 * 1024)
-          throw new Error("Chaque fichier doit être inférieur à 20 Mio.");
         const body = new FormData();
         body.append("file", file);
         await request(
@@ -175,6 +195,7 @@ function App() {
     } catch (e) {
       setError(e.message);
     } finally {
+      uploadingFiles.current = false;
       setUploading(false);
       if (fileInput.current) fileInput.current.value = "";
     }
@@ -497,6 +518,16 @@ function App() {
                         )}
                       </strong>
                       <p>{m.text || m.answer}</p>
+                      {m.role === "error" && m.question && (
+                        <button
+                          type="button"
+                          className="retry-button"
+                          disabled={busy}
+                          onClick={() => send(m.question, i, m.requestContext)}
+                        >
+                          Réessayer
+                        </button>
+                      )}
                       {m.refused && (
                         <span className="refusal">
                           <ShieldCheck size={14} />
