@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from minio.error import S3Error
 from .auth import User, authenticate, authorize
 from .services import get_services, Services
@@ -26,6 +26,13 @@ class Question(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
     collection: str = 'cloud'
     top_k: int = Field(default=5, ge=1, le=8)
+
+    @field_validator('question', mode='before')
+    @classmethod
+    def trim_question(cls, value):
+        # Keep non-strings unchanged so Pydantic can report a proper type error.
+        # The Field length checks run after trimming, before calling the RAG.
+        return value.strip() if isinstance(value, str) else value
 
 
 @app.get('/health/live')
