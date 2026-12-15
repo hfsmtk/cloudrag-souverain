@@ -1,0 +1,17 @@
+FICHE PÉDAGOGIQUE ORIGINALE — Fondamentaux du cloud computing
+Module : Cloud computing | Version 1.0 | 15 décembre 2026
+Cette fiche est un corpus de démonstration rédigé pour CloudRAG. Elle ne remplace pas le support officiel de votre enseignante.
+
+Le cloud computing fournit à la demande des ressources informatiques accessibles par le réseau. Les caractéristiques classiques sont le libre-service à la demande, l'accès réseau étendu, la mutualisation des ressources, l'élasticité rapide et la mesure de l'usage. L'élasticité est l'adaptation des ressources à la charge. Elle peut être horizontale, en ajoutant des instances, ou verticale, en augmentant les ressources d'une instance.
+
+IaaS signifie Infrastructure as a Service. Le fournisseur fournit les serveurs physiques, le stockage, le réseau et la virtualisation. Le client administre le système d'exploitation, les applications et leurs données. Une machine virtuelle à la demande est un exemple de ressource IaaS.
+
+PaaS signifie Platform as a Service. Le fournisseur administre aussi le système et l'environnement d'exécution. L'équipe cliente se concentre sur son code, la configuration de l'application et les données. Une plateforme de déploiement d'applications managées illustre le PaaS.
+
+SaaS signifie Software as a Service. Le fournisseur livre une application utilisable. L'utilisateur gère ses comptes, ses usages et ses données selon les fonctions offertes. Une messagerie hébergée est un exemple de SaaS. La répartition des responsabilités dépend toujours du contrat, du service et de sa configuration.
+
+Un cloud public mutualise une infrastructure offerte par un fournisseur à différents clients. Un cloud privé est dédié à une organisation. Un cloud hybride relie des environnements privés et publics. Un multicloud emploie plusieurs fournisseurs de cloud. Cloud privé ne signifie pas automatiquement conformité ou sécurité : il faut aussi maîtriser les accès, le réseau, les sauvegardes et l'exploitation.
+
+La haute disponibilité réduit les interruptions grâce à la redondance et à la répartition des charges. Elle ne remplace pas la sauvegarde. Une sauvegarde permet de restaurer une version des données après suppression, corruption ou incident.
+
+Lectures de référence à consulter séparément : NIST SP 800-145, https://doi.org/10.6028/NIST.SP.800-145 ; documentation du module fournie par l'établissement.

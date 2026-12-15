@@ -12,7 +12,7 @@ Assistant RAG souverain pour la **documentation technique du module cloud comput
 | 2 | [Ayakmaiti](https://github.com/Ayakmaiti) | FastAPI, autorisations, Qdrant, génération et citations, évaluation |
 | 3 | [yassmine-soufary](https://github.com/yassmine-soufary) | React, design, Compose, Kubernetes et CI/CD |
 
-Le [guide des contributions](docs/GITHUB_EQUIPE.md) explique comment chacune pousse sa partie avec son identité réelle. Dépôt retenu : [hfsmtk/cloudrag-souverain](https://github.com/hfsmtk/cloudrag-souverain). La publication du code nécessite une connexion GitHub autorisée.
+Le [guide des contributions](docs/GITHUB_EQUIPE.md) explique comment chacune pousse sa partie avec son identité réelle. Dépôt du groupe : [hfsmtk/cloudrag-souverain](https://github.com/hfsmtk/cloudrag-souverain). Les trois branches partent d’une base commune ; les contributions individuelles doivent correspondre à de vrais changements.
 
 ## Démarrage Docker Compose
 

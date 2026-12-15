@@ -1,0 +1,46 @@
+name: Validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt
+      - run: python -m pytest backend/tests -q
+        env:
+          PYTHONPATH: backend
+      - run: python -m compileall -q backend/app scripts evaluation
+      - run: |
+          cp .env.example .env
+          docker compose config --quiet
+      - uses: azure/setup-kubectl@v4
+      - run: kubectl kustomize k8s > /tmp/cloudrag.yaml
+      - uses: yokawasa/action-setup-kube-tools@v0.11.2
+        with:
+          setup-tools: kubeconform
+          kubeconform: '0.6.7'
+      - run: kubeconform -strict -summary /tmp/cloudrag.yaml
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: frontend
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cloudrag-api:ci backend
+      - run: docker build -t cloudrag-web:ci frontend

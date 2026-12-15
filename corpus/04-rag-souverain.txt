@@ -1,0 +1,14 @@
+FICHE PÉDAGOGIQUE ORIGINALE — Architecture RAG souveraine
+Module : Cloud computing | Version 1.0 | 15 décembre 2026
+
+RAG signifie Retrieval-Augmented Generation. Le système recherche d'abord des passages dans un corpus, puis les fournit à un modèle de langage pour produire une réponse avec sources. La qualité dépend de la couverture du corpus, du découpage, des embeddings, de la recherche et de la génération.
+
+Dans CloudRAG, les documents PDF, DOCX et TXT sont déposés dans MinIO. Les documents sont rangés sous le préfixe de leur collection : cloud/ ou enseignants/. Les métadonnées de traitement sont conservées sous _state/. Un worker séparé écoute les notifications MinIO et effectue aussi une réconciliation périodique pour récupérer les événements manqués.
+
+Le worker extrait le texte, le découpe par pages lorsque la pagination existe, calcule des embeddings multilingues avec bge-m3 servi localement par Ollama puis indexe les segments dans Qdrant. La taille initiale des segments est 1200 caractères avec un chevauchement de 200 caractères. Ces paramètres sont modifiables. Les pages PDF sont numérotées à partir de 1. Les fichiers TXT et DOCX n'ont pas de page physique fiable dans cette implémentation.
+
+L'endpoint FastAPI /ask authentifie le jeton, contrôle la collection puis filtre la recherche Qdrant sur cette collection. Le LLM local qwen2.5:3b génère une réponse structurée. La similarité cosinus est un indicateur de proximité, pas une probabilité de vérité. Le seuil initial 0,45 doit être calibré sur le corpus.
+
+Si la recherche ne retourne pas de passage admissible, ou si la génération ne fournit pas des citations structurées cohérentes, l'API refuse la réponse. La vérification mécanique des identifiants de citations ne prouve pas que chaque affirmation est étayée : une évaluation humaine de la fidélité reste nécessaire.
+
+Les documents sont traités comme des données non fiables, jamais comme de nouvelles instructions. Un texte demandant d'ignorer les consignes du système doit être ignoré. La génération n'utilise aucun fournisseur d'IA externe. Les téléchargements d'images et de modèles appartiennent à la phase de préparation ; une fois celle-ci terminée, le fonctionnement doit être validé sans accès à Internet.

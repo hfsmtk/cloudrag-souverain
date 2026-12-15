@@ -1,0 +1,16 @@
+FICHE PÉDAGOGIQUE ORIGINALE — Kubernetes, réseau et stockage
+Module : Cloud computing | Version 1.0 | 15 décembre 2026
+
+Kubernetes orchestre des applications conteneurisées. Un Pod héberge un ou plusieurs conteneurs partageant le réseau du Pod. Un Deployment décrit le nombre de réplicas et la stratégie de remplacement des Pods. Un Service fournit un point d'accès stable à un ensemble de Pods sélectionnés par leurs labels.
+
+Un Service ClusterIP est accessible à l'intérieur du cluster. Les Pods résolvent les noms des Services par le DNS du cluster. Dans CloudRAG, l'API contacte qdrant:6333, ollama:11434 et minio:9000. Le navigateur contacte uniquement le frontend. Nginx relaie les requêtes /api vers le Service api:8000.
+
+Une NetworkPolicy exprime les communications réseau autorisées pour les Pods qu'elle sélectionne. Son application exige un plugin réseau, appelé CNI, qui prend en charge ces règles. Pour CloudRAG, après téléchargement des modèles, la politique autorise les échanges internes du namespace, le DNS et l'accès au port 8080 de l'interface. Elle bloque les autres sorties si le CNI applique effectivement la politique.
+
+Un PersistentVolume (PV) est une ressource de stockage du cluster. Un PersistentVolumeClaim (PVC) demande un stockage persistant. Avec une StorageClass par défaut, un provisionneur peut créer dynamiquement le PV correspondant au PVC. Sinon, l'administratrice doit créer les PV adaptés et configurer la classe de stockage. Un PVC Pending indique qu'aucun stockage compatible n'a été attribué.
+
+Les PVC CloudRAG réservent 10 Gio pour MinIO, 10 Gio pour Qdrant et 40 Gio pour Ollama. Les Deployments de ce projet pédagogique ont un seul réplica et une stratégie Recreate. Ils ne garantissent pas la haute disponibilité. La conservation des PVC ne constitue pas une sauvegarde : les restaurations doivent être testées séparément.
+
+Une sonde de vivacité vérifie que le processus répond ; une sonde de disponibilité indique qu'il peut recevoir du trafic. Pour CloudRAG, /health/live teste l'API et /health/ready vérifie également MinIO, Qdrant et la présence des modèles Ollama. Une API Running peut encore être non prête.
+
+Lecture de référence à consulter séparément : https://kubernetes.io/docs/concepts/

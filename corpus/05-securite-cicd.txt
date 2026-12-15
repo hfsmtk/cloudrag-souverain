@@ -1,0 +1,14 @@
+FICHE PÉDAGOGIQUE ORIGINALE — Sécurité, CI/CD et exploitation
+Module : Cloud computing | Version 1.0 | 15 décembre 2026
+
+L'authentification établit l'identité, tandis que l'autorisation décide des actions permises. CloudRAG utilise des jetons porteurs personnels configurés côté serveur. Le rôle student peut consulter et interroger ses collections autorisées ; le rôle admin peut également déposer et supprimer des documents dans ses collections. Un jeton de démonstration n'est pas un système SSO de production.
+
+L'isolation logique est réalisée dans l'API et dans les filtres de recherche Qdrant. Une étudiante autorisée uniquement pour cloud doit recevoir une réponse HTTP 403 pour enseignants, y compris pour le téléchargement et la suppression. MinIO, Qdrant et Ollama restent internes : il ne faut pas les exposer directement sur Internet.
+
+CI signifie intégration continue : tests du backend, construction du frontend, validation des manifestes et construction des images. CD signifie livraison ou déploiement continu selon l'organisation. Dans ce projet, un workflow manuel effectue le déploiement sur un runner local de confiance après validation. Il utilise un cluster Kind nommé cloudrag et des images marquées par le SHA Git. Il ne transfère pas le corpus privé à GitHub.
+
+Les membres travaillent sur des branches distinctes et ouvrent des pull requests. Chaque membre configure son identité Git et pousse ses propres commits. CODEOWNERS indique les relectrices attendues, mais n'impose pas à lui seul la protection de la branche principale. Il faut configurer la protection et les validations obligatoires dans GitHub.
+
+Pour évaluer le RAG, préparer des questions dont la réponse existe dans le corpus et des questions volontairement hors corpus. Mesurer la présence de la source attendue parmi les sources citées, les refus corrects et la latence. Une grille humaine note la pertinence, la fidélité et l'exactitude des citations. Aucun résultat ne doit être inventé sans exécution effective.
+
+Avant une démonstration, vérifier les services, déposer le corpus, attendre l'indexation, tester une réponse sourcée, un refus hors corpus et un accès interdit. Enfin redémarrer les services et vérifier la persistance. Une soutenance doit permettre à chaque membre d'expliquer son code, ses choix et ses tests.

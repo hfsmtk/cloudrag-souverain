@@ -1,0 +1,16 @@
+FICHE PÉDAGOGIQUE ORIGINALE — Docker et conteneurs
+Module : Cloud computing | Version 1.0 | 15 décembre 2026
+
+Une machine virtuelle possède un système invité et son noyau. Un conteneur partage le noyau de l'hôte et isole les processus, le réseau et le système de fichiers. Les conteneurs ne constituent pas une frontière de sécurité absolue : il faut limiter les privilèges et surveiller les images.
+
+Une image Docker est un modèle composé de couches. Un conteneur est une instance d'une image. Le Dockerfile décrit la construction d'une image. Une construction multi-stage permet de compiler dans une étape et de copier uniquement le résultat nécessaire dans l'image finale. Dans CloudRAG, Node construit le frontend puis Nginx sert les fichiers statiques.
+
+Docker Compose décrit une application composée de plusieurs services, de réseaux et de volumes. La commande docker compose up -d démarre les services en arrière-plan. docker compose logs -f worker suit les journaux du worker. docker compose down arrête la pile sans supprimer les volumes nommés ; ajouter -v supprimerait les données des volumes.
+
+Un volume conserve des données indépendamment de la durée de vie d'un conteneur. CloudRAG utilise des volumes pour les documents MinIO, les vecteurs Qdrant et les modèles Ollama. Un réseau Compose déclaré internal: true isole le réseau des accès externes ; une phase de préparation séparée fournit temporairement un accès réseau au serveur Ollama pour télécharger ses modèles.
+
+Les secrets ne doivent être ni intégrés dans les images ni poussés sur GitHub. Le fichier .env généré localement contient les identifiants et jetons de démonstration. Il est exclu de Git. Le frontend ne contient aucun secret partagé codé en dur.
+
+Pour construire une application conteneurisée : écrire les Dockerfiles, décrire les services dans Compose, configurer les variables et volumes, construire les images, démarrer les services puis vérifier les sondes et les journaux. Les dépendances doivent être disponibles avant que l'application soit déclarée prête.
+
+Lecture de référence à consulter séparément : https://docs.docker.com/compose/

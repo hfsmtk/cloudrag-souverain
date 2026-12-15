@@ -1,0 +1,68 @@
+name: cloudrag
+x-backend: &backend
+  build: ./backend
+  image: cloudrag-api:local
+  env_file: .env
+  environment:
+    MINIO_ENDPOINT: minio:9000
+    QDRANT_URL: http://qdrant:6333
+    OLLAMA_URL: http://ollama:11434
+  networks: [private]
+  restart: unless-stopped
+services:
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data --console-address ':9001'
+    env_file: .env
+    volumes: [minio_data:/data]
+    networks: [private]
+    restart: unless-stopped
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    volumes: [qdrant_data:/qdrant/storage]
+    networks: [private]
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:0.9.0
+    environment: [OLLAMA_NO_CLOUD=1]
+    volumes: [ollama_data:/root/.ollama]
+    networks: [private]
+    restart: unless-stopped
+  api:
+    <<: *backend
+    depends_on: [minio, qdrant, ollama]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *backend
+    command: [python, -m, app.worker]
+    depends_on: [minio, qdrant, ollama]
+  frontend:
+    build: ./frontend
+    image: cloudrag-web:local
+    ports: ['127.0.0.1:8080:8080']
+    networks: [private, edge]
+    depends_on: [api]
+    restart: unless-stopped
+  models:
+    image: ollama/ollama:0.9.0
+    profiles: [setup]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      EMBED_MODEL: ${EMBED_MODEL:-bge-m3}
+      CHAT_MODEL: ${CHAT_MODEL:-qwen2.5:3b}
+    entrypoint: [/bin/sh, -c]
+    command: ['until ollama list; do sleep 3; done; ollama pull "$$EMBED_MODEL" && ollama pull "$$CHAT_MODEL"']
+    networks: [private]
+    depends_on: [ollama]
+networks:
+  private:
+    internal: true
+  edge: {}
+volumes:
+  minio_data: {}
+  qdrant_data: {}
+  ollama_data: {}

@@ -1,0 +1,7 @@
+# Temporary provisioning network, only for the model downloads.
+# Stop this stack before restarting with compose.yaml alone.
+services:
+  ollama:
+    networks: [private, provisioning]
+networks:
+  provisioning: {}

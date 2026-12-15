@@ -1,0 +1,56 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "models-init",
+    "namespace": "cloudrag"
+  },
+  "spec": {
+    "backoffLimit": 3,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "models-init"
+        }
+      },
+      "spec": {
+        "restartPolicy": "OnFailure",
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "name": "pull",
+            "image": "ollama/ollama:0.9.0",
+            "env": [
+              {
+                "name": "OLLAMA_HOST",
+                "value": "http://ollama:11434"
+              }
+            ],
+            "envFrom": [
+              {
+                "configMapRef": {
+                  "name": "cloudrag-config"
+                }
+              }
+            ],
+            "command": [
+              "/bin/sh",
+              "-c",
+              "until ollama list; do sleep 3; done; ollama pull \"$EMBED_MODEL\" && ollama pull \"$CHAT_MODEL\""
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "512Mi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

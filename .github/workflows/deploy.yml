@@ -1,0 +1,47 @@
+name: Livraison Kubernetes locale
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-cloudrag
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt
+      - run: python -m pytest backend/tests -q
+        env:
+          PYTHONPATH: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: frontend
+  deploy:
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    environment: local-campus
+    runs-on: [self-hosted, cloudrag-campus]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build local immutable images
+        run: |
+          docker build -t cloudrag-api:${{ github.sha }} backend
+          docker build -t cloudrag-web:${{ github.sha }} frontend
+          kind load docker-image cloudrag-api:${{ github.sha }} cloudrag-web:${{ github.sha }} --name cloudrag
+      - name: Deploy the reviewed revision
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl -n cloudrag get secret cloudrag-secrets
+          cd k8s
+          kustomize edit set image cloudrag-api:local=cloudrag-api:${{ github.sha }} cloudrag-web:local=cloudrag-web:${{ github.sha }}
+          kubectl apply -k .
+          kubectl -n cloudrag rollout status deployment/api --timeout=600s
+          kubectl -n cloudrag rollout status deployment/frontend --timeout=180s
+          kubectl -n cloudrag rollout status deployment/worker --timeout=180s

@@ -1,0 +1,16 @@
+# Review ownership; branch protection must be enabled in GitHub settings.
+/backend/app/extraction.py @hfsmtk
+/backend/app/worker.py @hfsmtk
+/corpus/ @hfsmtk
+/backend/app/config.py @Ayakmaiti
+/backend/app/auth.py @Ayakmaiti
+/backend/app/services.py @Ayakmaiti
+/backend/app/rag.py @Ayakmaiti
+/backend/app/main.py @Ayakmaiti
+/backend/tests/ @Ayakmaiti @hfsmtk
+/frontend/ @yassmine-soufary
+/k8s/ @yassmine-soufary
+/compose* @yassmine-soufary
+/.github/ @yassmine-soufary
+/docs/ @hfsmtk @Ayakmaiti @yassmine-soufary
+/evaluation/ @hfsmtk @Ayakmaiti

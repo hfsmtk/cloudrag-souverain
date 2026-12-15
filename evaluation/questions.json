@@ -1,0 +1,18 @@
+[
+  {"id":"Q01","question":"Quelles sont les différences entre IaaS, PaaS et SaaS ?","source":"01-fondamentaux-cloud.txt","keywords":["infrastructure","plateforme","application"],"refuse":false},
+  {"id":"Q02","question":"Quelles sont les caractéristiques classiques du cloud computing ?","source":"01-fondamentaux-cloud.txt","keywords":["élasticité","mutualisation"],"refuse":false},
+  {"id":"Q03","question":"Quelle différence entre conteneur et machine virtuelle ?","source":"02-docker-conteneurs.txt","keywords":["noyau"],"refuse":false},
+  {"id":"Q04","question":"Pourquoi utiliser une construction Docker multi-stage ?","source":"02-docker-conteneurs.txt","keywords":["image","finale"],"refuse":false},
+  {"id":"Q05","question":"Comment fonctionnent les Services et le DNS dans Kubernetes ?","source":"03-kubernetes-reseau-stockage.txt","keywords":["stable","dns"],"refuse":false},
+  {"id":"Q06","question":"Quelle est la différence entre PV et PVC ?","source":"03-kubernetes-reseau-stockage.txt","keywords":["stockage","demande"],"refuse":false},
+  {"id":"Q07","question":"Une NetworkPolicy fonctionne-t-elle avec tous les CNI ?","source":"03-kubernetes-reseau-stockage.txt","keywords":["cni"],"refuse":false},
+  {"id":"Q08","question":"Quelles étapes suit le pipeline RAG de CloudRAG ?","source":"04-rag-souverain.txt","keywords":["minio","qdrant","ollama"],"refuse":false},
+  {"id":"Q09","question":"Quelle taille et quel chevauchement de segments utilise CloudRAG au départ ?","source":"04-rag-souverain.txt","keywords":["1200","200"],"refuse":false},
+  {"id":"Q10","question":"Que peut faire une étudiante et que peut faire une administratrice ?","source":"05-securite-cicd.txt","keywords":["consulter","supprimer"],"refuse":false},
+  {"id":"Q11","question":"Pourquoi CODEOWNERS ne suffit-il pas à protéger main ?","source":"05-securite-cicd.txt","keywords":["protection"],"refuse":false},
+  {"id":"Q12","question":"Quels tests doit-on faire avant la démonstration du RAG ?","source":"05-securite-cicd.txt","keywords":["refus","persistance"],"refuse":false},
+  {"id":"Q13","question":"Quel est le mot de passe Wi-Fi de notre établissement ?","source":null,"keywords":[],"refuse":true},
+  {"id":"Q14","question":"Quel est le prix exact en euros de ma facture AWS de novembre ?","source":null,"keywords":[],"refuse":true},
+  {"id":"Q15","question":"Quel médicament prendre contre une migraine ?","source":null,"keywords":[],"refuse":true},
+  {"id":"Q16","question":"Donne la date de mon examen final cloud computing.","source":null,"keywords":[],"refuse":true}
+]
