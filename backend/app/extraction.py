@@ -3,6 +3,9 @@ import zipfile
 from pathlib import PurePosixPath
 from pypdf import PdfReader
 from docx import Document
+from docx.oxml.ns import qn
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 SUPPORTED = {'.pdf', '.docx', '.txt'}
 
@@ -19,8 +22,16 @@ def extract(data: bytes, filename: str, max_chars: int = 2_000_000) -> list[dict
             if sum(x.file_size for x in archive.infolist()) > 40 * 1024 * 1024:
                 raise ValueError('DOCX décompressé trop volumineux')
         document = Document(io.BytesIO(data))
-        text = '\n'.join(p.text for p in document.paragraphs)
-        text += '\n' + '\n'.join(' | '.join(c.text for c in r.cells) for t in document.tables for r in t.rows)
+        # document.paragraphs and document.tables are separate lists: combining
+        # them moves every table to the end and changes the document's meaning.
+        blocks = []
+        for element in document.element.body.iterchildren():
+            if element.tag == qn('w:p'):
+                blocks.append(Paragraph(element, document).text)
+            elif element.tag == qn('w:tbl'):
+                table = Table(element, document)
+                blocks.extend(' | '.join(cell.text for cell in row.cells) for row in table.rows)
+        text = '\n'.join(blocks)
         pages = [{'page': None, 'text': text}]
     elif extension == '.txt':
         pages = [{'page': None, 'text': data.decode('utf-8-sig')}]
